@@ -2,7 +2,7 @@ import axios from "axios";
 
 
 const SERVERS = [
-   "http://localhost:5000/v1",
+   "https://loan-management-lemon.vercel.app/v1",
   //  "https://bebo-system-backend.vercel.app/v1",
   // "https://bebosystembackend-production.up.railway.app/v1"
 
