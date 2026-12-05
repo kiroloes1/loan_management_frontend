@@ -12,7 +12,7 @@ async function isTokenValid() {
     const currentTime = Date.now() / 1000;
 
     if (decoded.exp <= currentTime) {
-      const res = await api.post("/users/refresh-token");
+      const res = await api.post("/auth/refresh-token");
 
       if (res.status === 200) {
         localStorage.setItem("token", res.data.accessToken);
@@ -47,8 +47,8 @@ function ProtectedRoute({ children }) {
   <div className="flex flex-col items-center max-w-sm text-center">
     {/* الـ Spinner الحركي */}
     <div className="relative mb-5">
-      <div className="w-14 h-14 border-4 border-slate-200 rounded-full"></div>
-      <div className="w-14 h-14 border-4 border-t-black border-r-transparent border-b-transparent border-l-transparent rounded-full absolute top-0 left-0 animate-spin"></div>
+      <div className="w-14 h-14 border-4 border-slate-200 rounded-md"></div>
+      <div className="w-14 h-14 border-4 border-t-black border-r-transparent border-b-transparent border-l-transparent rounded-md absolute top-0 left-0 animate-spin"></div>
     </div>
 
     {/* النصوص الرسمية */}

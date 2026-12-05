@@ -64,7 +64,7 @@ const ExportExcelButton = ({
         gap-2
         px-4
         py-2.5
-        rounded-xl
+        rounded-lg
         bg-green-600
         text-white
         font-black

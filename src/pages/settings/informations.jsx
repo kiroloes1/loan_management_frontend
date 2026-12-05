@@ -19,6 +19,7 @@ import { showAlert } from "../../services/alert";
 import { showAlertConfirm } from "../../services/alertConfirm";
 import api from "../../services/api";
 import { useSystemSettings } from "../../context/shareInfo";
+import { CopticCross } from "../../services/cross";
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState("general");
@@ -289,7 +290,7 @@ const SettingsPage = () => {
   const formatDate = (dateObj) => {
     if (!dateObj) return "لم يتم التعديل بعد";
     const dateStr = dateObj.$date || dateObj;
-    return new Date(dateStr).toLocaleString("ar-EG");
+    return new Date(dateStr).toLocaleString("en-EG");
   };
 
   if (fetching) {
@@ -306,9 +307,14 @@ const SettingsPage = () => {
       
       {/* رأس الصفحة */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brwonLight pb-6 mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-dark">إعدادات النظام</h1>
+        <div className="flex items-center gap-5">
+               <div className="">
+                     <CopticCross size={24} className="text-[color:var(--s)]" />
+               </div>
+      <div>
+                  <h1 className="text-2xl font-bold text-dark">إعدادات النظام</h1>
           <p className="text-brown text-sm mt-1">تخصيص الهوية البصرية للألوان، الخطوط، اللوجو وتأمين النظام مالياً</p>
+      </div>
         </div>
         {settings.updatedBy && (
           <div className="bg-ligth border border-brown/20 rounded-lg p-3 text-xs text-dark">
@@ -333,7 +339,7 @@ const SettingsPage = () => {
             }`}
           >
             <Settings className="w-4 h-4" />
-            بيانات المعرض والأيقونة
+            بيانات المكتب والأيقونة
           </button>
 
           <button
@@ -348,30 +354,20 @@ const SettingsPage = () => {
             المظهر والخطوط
           </button>
 
-          <button
-            onClick={() => {setActiveTab("security"); setShowPreview(false);}}
-            className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
-              activeTab === "security"
-                ? "bg-dark text-white shadow-sm"
-                : "bg-ligth text-brown hover:bg-brown/10"
-            }`}
-          >
-            <Lock className="w-4 h-4" />
-            الرمز والـ PIN المالي
-          </button>
+
         </div>
 
         {/* محتوى التبويبات */}
-        <div className="md:col-span-3 bg-white border border-brwonLight shadow-sm rounded-xl p-6">
+        <div className="md:col-span-3 bg-white border border-brwonLight shadow-sm rounded-lg p-6">
           
-          {/* التبويب الأول: بيانات المعرض والأيقونة */}
+          {/* التبويب الأول: بيانات المكتب والأيقونة */}
           {activeTab === "general" && (
             <form onSubmit={handleSaveGeneralAndTheme} className="space-y-6">
-              <h2 className="text-lg font-bold text-dark border-b border-brwonLight pb-2">بيانات المعرض والأيقونة</h2>
+              <h2 className="text-lg font-bold text-dark border-b border-brwonLight pb-2">بيانات المكتب والأيقونة</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-dark mb-2">اسم المعرض داخل النظام</label>
+                  <label className="block text-sm font-semibold text-dark mb-2">اسم المكتب داخل النظام</label>
                   <input
                     type="text"
                     name="factoryName"
@@ -379,12 +375,12 @@ const SettingsPage = () => {
                     onChange={handleChange}
                     required
                     className="w-full px-3 py-2 border border-brown/30 rounded-lg focus:ring-2 focus:ring-dark focus:outline-none text-dark"
-                    placeholder="مثال: معرض المخرز"
+                    placeholder="مثال: مكتب المخرز"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-dark mb-2">اسم المعرض في الفواتير</label>
+                  <label className="block text-sm font-semibold text-dark mb-2">اسم المكتب في الفواتير</label>
                   <input
                     type="text"
                     name="invoiceFactoryName"
@@ -462,11 +458,11 @@ const SettingsPage = () => {
 
               {/* قسم رفع الأيقونة / الشعار */}
               <div className="border-t border-brwonLight pt-4">
-                <label className="block text-sm font-semibold text-dark mb-2">أيقونة / شعار المعرض</label>
-                <div className="flex flex-col sm:flex-row items-center gap-4 bg-ligth/30 p-4 rounded-xl border border-brown/20">
+                <label className="block text-sm font-semibold text-dark mb-2">أيقونة / شعار المكتب</label>
+                <div className="flex flex-col sm:flex-row items-center gap-4 bg-ligth/30 p-4 rounded-lg border border-brown/20">
                   <div className="w-20 h-20 rounded-lg border border-brown/30 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                     {iconPreview ? (
-                      <img src={iconPreview} alt="شعار المعرض" className="w-full h-full object-contain p-1" />
+                      <img src={iconPreview} alt="شعار المكتب" className="w-full h-full object-contain p-1" />
                     ) : (
                       <ImageIcon className="w-8 h-8 text-brown/40" />
                     )}
@@ -497,7 +493,7 @@ const SettingsPage = () => {
                   أيقونة / شعار الفواتير
                 </label>
 
-                <div className="flex flex-col sm:flex-row items-center gap-4 bg-ligth/30 p-4 rounded-xl border border-brown/20">
+                <div className="flex flex-col sm:flex-row items-center gap-4 bg-ligth/30 p-4 rounded-lg border border-brown/20">
                   <div className="w-20 h-20 rounded-lg border border-brown/30 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                     {iconInvoicesPreview ? (
                       <img
@@ -717,7 +713,7 @@ const SettingsPage = () => {
                 </div>
 
                 {settings.financialPinUpdatedBy && (
-                  <div className="bg-ligth/40 border border-brown/20 border-dotted border-2 rounded-xl p-4 text-xs space-y-2">
+                  <div className="bg-ligth/40 border border-brown/20 border-dotted border-2 rounded-lg p-4 text-xs space-y-2">
                     <div className="text-dark flex justify-between items-center">
                       <span className="font-bold text-brown">آخر تحديث للرمز بواسطة:</span>{" "}
                       <span>{settings.financialPinUpdatedBy.username || settings.financialPinUpdatedBy.email} | ({settings.financialPinUpdatedBy.role})</span>
@@ -753,7 +749,7 @@ const SettingsPage = () => {
           style={{ fontFamily: settings.systemFont }}
         >
           <div 
-            className="w-full max-w-6xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all bg-white"
+            className="w-full max-w-6xl h-[90vh] rounded-lg shadow-2xl flex flex-col overflow-hidden transition-all bg-white"
           >
             {/* الهيدر */}
             <div 
@@ -773,7 +769,7 @@ const SettingsPage = () => {
               </div>
               <button 
                 onClick={() => setShowPreview(false)}
-                className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
+                className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -784,13 +780,13 @@ const SettingsPage = () => {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-gray-300">
                 <div>
                   <h2 className="text-xl font-black" style={{ color: settings.theme?.primary }}>
-                    لوحة التحكم العامة لـ {settings.factoryName || "اسم المعرض"}
+                    لوحة التحكم العامة لـ {settings.factoryName || "اسم المكتب"}
                   </h2>
-                  <p className="text-sm text-gray-600 mt-1">أهلاً بك مجدداً في النظام المالي للمعرض.</p>
+                  <p className="text-sm text-gray-600 mt-1">أهلاً بك مجدداً في النظام المالي للمكتب.</p>
                 </div>
                 
                 <div className="flex gap-3">
-                  <div className="bg-white p-3 rounded-xl border shadow-sm flex items-center gap-3">
+                  <div className="bg-white p-3 rounded-lg border shadow-sm flex items-center gap-3">
                     <div className="p-2 rounded-lg text-white" style={{ backgroundColor: settings.theme?.secondary }}>
                       <FileText className="w-5 h-5" />
                     </div>
@@ -803,7 +799,7 @@ const SettingsPage = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-5 rounded-xl border shadow-sm space-y-4">
+                <div className="bg-white p-5 rounded-lg border shadow-sm space-y-4">
                   <h4 className="font-bold border-b pb-2" style={{ color: settings.theme?.primary, borderColor: settings.theme?.background }}>
                     تجربة العناصر التفاعلية
                   </h4>
@@ -834,7 +830,7 @@ const SettingsPage = () => {
                   </div>
                 </div>
 
-                <div className="md:col-span-2 bg-white rounded-xl border shadow-sm overflow-hidden">
+                <div className="md:col-span-2 bg-white rounded-lg border shadow-sm overflow-hidden">
                   <div className="px-4 py-3 text-white font-bold text-sm" style={{ backgroundColor: settings.theme?.primary }}>
                     جدول البيانات والمشتريات الافتراضي
                   </div>

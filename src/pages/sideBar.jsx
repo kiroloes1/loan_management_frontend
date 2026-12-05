@@ -1,411 +1,363 @@
-// components/Sidebar.jsx
 import { useState, useEffect } from "react";
-import { 
-  LayoutDashboard, Users, ChevronDown, Menu, X, 
-  LogOut, User2Icon, UsersIcon, Settings2, FactoryIcon, 
-  BoxIcon, FileText, ShoppingBag, RotateCcw, BarChart3
-} from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import {
+  Activity,
+  AlertCircle,
+  BarChart3,
+  BriefcaseBusiness,
+  ChevronDown,
+  FileText,
+  HandCoins,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Receipt,
+  Settings2,
+  ShieldCheck,
+  User,
+  UserCog,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
+
 import { showAlert } from "../services/alert";
 import api from "../services/api";
 import { useSystemSettings } from "../context/shareInfo";
-import { FaMoneyBill, FaMoneyCheck } from "react-icons/fa";
+import { CopticCross } from "../services/cross";
 
-const Sidebar = ({ role }) => {
-  const location = useLocation();
+// =====================================================
+// القوائم (المسارات مطابقة لـ App.jsx)
+// match: صفحات فرعية تفضل مظللة معاها نفس العنصر
+// =====================================================
 
-  const [openMain, setOpenMain] = useState(null);
-  const [isOpenMobile, setIsOpenMobile] = useState(false);
+const SECTIONS = [
+  {
+    title: "الرئيسية",
+    items: [{ id: "dashboard", label: "لوحة التحكم", icon: LayoutDashboard, path: "/" }],
+  },
+  {
+    title: "العمليات",
+    items: [
+      {
+        id: "customers",
+        label: "العملاء والضامنين",
+        icon: Users,
+        sub: [
+          { label: "قائمة العملاء", path: "/customers", permission: "customer:read" },
+          { label: "قائمة الضامنين", path: "/gurantors", permission: "customer:read" },
+        ],
+      },
+      {
+        id: "services",
+        label: "الخدمات",
+        icon: BriefcaseBusiness,
+        sub: [{ label: "قائمة الخدمات", path: "/services", permission: "service:read" }],
+      },
+      {
+        id: "loans",
+        label: "القروض",
+        icon: FileText,
+        sub: [
+          { label: "إنشاء قرض", path: "/loans/add", permission: "loan:create" },
+          { label: "قائمة القروض", path: "/loans", permission: "loan:read" },
+        ],
+      },
+      {
+        id: "repayments",
+        label: "الأقساط والتحصيلات",
+        icon: HandCoins,
+        sub: [{ label: "تسجيل تحصيل", path: "/loans/payments/create", permission: "loan:update" }],
+      },
+    ],
+  },
+  {
+    title: "المالية والتقارير",
+    items: [
+      {
+        id: "treasury",
+        label: "الخزينة",
+        icon: Wallet,
+        sub: [
+          { label: "إدارة الخزينة", path: "/treasury/manage", permission: "treasury:manage" },
+          { label: "حركة الخزينة", path: "/treasury", permission: "treasury:read" },
+        ],
+      },
+      {
+        id: "expenses",
+        label: "المصاريف",
+        icon: Receipt,
+        sub: [{ label: "إدارة المصاريف", path: "/expenses", permission: "expense:read" }],
+      },
+      {
+        id: "reports",
+        label: "التقارير",
+        icon: BarChart3,
+        sub: [
+          { label: "الأقساط المسددة", path: "/report/paid-installments-report" },
+          { label: "الأقساط المتأخره", path: "/report/unpaid-installments-report" },
+          { label: "المصروفات الإدارية", path: "/report/administrative-expenses" },
+          { label: "القروض المنصرفة", path: "/report/disbursed-loans" },
+          { label: "حركات الخدمات", path: "/report/service-transactions" },
+          { label: "القروض المكتملة", path: "/report/loan-completed" },
+          { label: "العملاء", path: "/report/customers-report" },
+        ].map((item) => ({ ...item, permission: "report:read" })),
+      },
+    ],
+  },
+  {
+    title: "الإدارة",
+    items: [
+      {
+        id: "users",
+        label: "المستخدمون",
+        icon: UserCog,
+        sub: [{ label: "إدارة المستخدمين", path: "/users", permission: "user:read" }],
+      },
+      {
+        id: "roles",
+        label: "الأدوار والصلاحيات",
+        icon: ShieldCheck,
+        sub: [{ label: "إدارة الأدوار", path: "/roles", permission: "role:read" }],
+      },
+      {
+        id: "settings",
+        label: "الإعدادات",
+        icon: Settings2,
+        sub: [
+          { label: "إعدادات النظام", path: "/settings/info" },
+          { label: "النسخ الاحتياطي", path: "/BackupSettings" },
+          { label: "سجل العمليات", path: "/infoLogs", permission: "audit:read", icon: Activity },
+          { label: "سجل الأخطاء", path: "/errorLogs", permission: "audit:read", icon: AlertCircle },
+        ],
+      },
+      { id: "profile", label: "الصفحة الشخصية", icon: User, path: "/profile" },
+    ],
+  },
+];
 
+const ALL_PATHS = SECTIONS.flatMap((section) =>
+  section.items.flatMap((item) => (item.sub ? item.sub.map((sub) => sub.path) : [item.path]))
+);
+
+// أطول مسار مطابق هو النشط: /loans/invoice/5 يظلل "قائمة القروض"
+// و /loans/add يظلل "إنشاء قرض" فقط
+const getActivePath = (pathname) =>
+  ALL_PATHS.filter(
+    (path) => pathname === path || (path !== "/" && pathname.startsWith(`${path}/`))
+  ).sort((a, b) => b.length - a.length)[0];
+
+const focusRing = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0B97D]";
+
+const itemClass = (active) =>
+  `w-full flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-[15px] transition-colors ${focusRing} ${
+    active
+      ? "bg-white/10 text-white font-bold"
+      : "text-white/75 font-medium hover:bg-white/5 hover:text-white"
+  }`;
+
+const Sidebar = ({ permissions = [], roleName = "" }) => {
+  const { pathname } = useLocation();
   const { settings } = useSystemSettings();
 
-  const getDashboardPath = () => {
-    switch(role) {
-      case 'superadmin': return '/';
-      case 'admin': return '/admin-dashboard';
-      case 'manager': return '/manager-dashboard';
-      default: return '/dashboard';
-    }
-  };
+  const [openMenu, setOpenMenu] = useState(null);
+  const [isOpenMobile, setIsOpenMobile] = useState(false);
 
-  // خريطة المسارات المطابقة لـ App.jsx
-const getPath = (id) => {
-    const paths = {
-      // Dashboard
-      dashboard: getDashboardPath(),
-      PaymentDashboard: "/PaymentDashboard",
+  const activePath = getActivePath(pathname);
+  const hasPermission = (permission) => !permission || permissions.includes(permission);
 
-      // العملاء
-      customerList: "/customer",
-      addCustomer: "/customer/add",
-      customerPayments: "/customer/payments",
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    items: section.items
+      .map((item) =>
+        item.sub ? { ...item, sub: item.sub.filter((sub) => hasPermission(sub.permission)) } : item
+      )
+      .filter((item) => !item.sub || item.sub.length > 0),
+  })).filter((section) => section.items.length > 0);
 
-      // الموردين
-      supplierList: "/supplier",
-      addSupplier: "/supplier/add",
-      supplierPayments: "/supplier/payments",
+  // فتح القائمة التي تحتوي الصفحة الحالية، وإغلاق الدرج عند التنقل
+  useEffect(() => {
+    const parent = SECTIONS.flatMap((section) => section.items).find((item) =>
+      item.sub?.some((sub) => sub.path === activePath)
+    );
 
-      // المنتجات
-      product: "/product",
-      addProduct: "/product/add",
-
-      // الفواتير والمرتجعات
-      invoicesList: "/invoices",
-      addInvoice: "/invoices/add",
-      salesReturn: "/salesReturn",
-
-     invoiceReturn: "/salesReturn/SearchInvoice",
-     purchaseReturn: "/salesReturn/SearchPurchase",
-
-      // المشتريات
-      purchasesList: "/purchases",
-      addPurchase: "/purchases/add",
-
-      // التقارير
-      productReports: "/reports/product",
-      invoiceReports: "/reports/invoice",
-      purchaseReports: "/reports/purchase",
-
-      // المشرفين والمصاريف
-      manageUsers: "/admin/users",
-      addManager: "/admin/add",
-      expenses: "/expenses",
-
-      // الملف الشخصي والإعدادات
-      profile: "/profile",
-      settingsInfo: "/settings/info",
-      backupSettings: "/BackupSettings",
-    };
-    return paths[id] || `/${id}`;
-  };
-
-const menus = [
-    { 
-      id: "dashboard", 
-      label: "لوحة التحكم", 
-      icon: <LayoutDashboard size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      path: getDashboardPath() 
-    },
-    { 
-      id: "PaymentDashboard", 
-      label: "لوحة الأموال", 
-      icon: <FaMoneyCheck size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      path: "/PaymentDashboard" 
-    },
-    { 
-      id: "invoicesGroup", 
-      label: "الفواتير", 
-      icon: <FileText size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "invoicesList", label: "قائمة الفواتير", roles: ["admin", "manager", "superadmin"] },
-        { id: "addInvoice", label: "إنشاء فاتورة", roles: ["admin", "manager", "superadmin"] },
-      ] 
-    },
-    { 
-      id: "purchasesGroup", 
-      label: "المشتريات", 
-      icon: <ShoppingBag size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "purchasesList", label: "قائمة المشتريات", roles: ["admin", "manager", "superadmin"] },
-        { id: "addPurchase", label: "إنشاء أمر شراء", roles: ["admin", "manager", "superadmin"] }
-      ] 
-    },
-    { 
-      id: "return", 
-      label: "المرتجعات", 
-      icon: <RotateCcw size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "salesReturn", label: "إدارة المرتجعات", roles: ["admin", "manager", "superadmin"] },
-        { id: "invoiceReturn", label: " اضافه مرتجع فواتير", roles: ["admin", "manager", "superadmin"] },
-        { id: "purchaseeReturn", label: " اضافه مرتجع مشتريات", roles: ["admin", "manager", "superadmin"] },
-
-      ] 
-    },
-
-        { 
-      id: "productGroup", 
-      label: "المنتجات", 
-      icon: <BoxIcon size={20} />, 
-      roles: ["superadmin"], 
-      sub: [
-        { id: "product", label: "إدارة المنتجات", roles: ["superadmin"] }, 
-        { id: "addProduct", label: "إضافة منتج", roles: ["superadmin"] }
-      ] 
-    },
-    { 
-      id: "customer", 
-      label: "العملاء", 
-      icon: <Users size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "customerList", label: "قائمة العملاء", roles: ["admin", "manager", "superadmin"] },
-        { id: "addCustomer", label: "إضافة عميل", roles: ["admin", "manager", "superadmin"] },
-        { id: "customerPayments", label: "تحصيلات العملاء", roles: ["admin", "superadmin", "manager"] } 
-      ] 
-    },
-    { 
-      id: "supplier", 
-      label: "الموردين", 
-      icon: <Users size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "supplierList", label: "قائمة الموردين", roles: ["admin", "manager", "superadmin"] },
-        { id: "addSupplier", label: "إضافة مورد", roles: ["admin", "manager", "superadmin"] },
-        { id: "supplierPayments", label: "مدفوعات الموردين", roles: ["admin", "superadmin", "manager"] } 
-      ] 
-    },
-
-    { 
-      id: "expensesGroup", 
-      label: "المصاريف", 
-      icon: <FaMoneyBill size={20} />, 
-      roles: ["superadmin", "manager", "admin"], 
-      sub: [
-        { id: "expenses", label: "إدارة المصاريف", roles: ["superadmin", "manager", "admin"] }
-      ] 
-    },
-           { 
-      id: "reportsGroup", 
-      label: "التقارير", 
-      icon: <BarChart3 size={20} />, 
-      roles: ["admin", "manager", "superadmin"], 
-      sub: [ 
-        { id: "productReports", label: "تقارير المنتجات", roles: ["admin", "manager", "superadmin"] },
-        { id: "invoiceReports", label: "تقارير المبيعات", roles: ["admin", "manager", "superadmin"] },
-        { id: "purchaseReports", label: "تقارير المشتريات", roles: ["admin", "manager", "superadmin"] }
-      ] 
-    },
-    { 
-      id: "adminGroup", 
-      label: "المشرفين", 
-      icon: <UsersIcon size={20} />, 
-      roles: ["superadmin"], 
-      sub: [
-        { id: "manageUsers", label: "إدارة المستخدمين", roles: ["superadmin"] }, 
-        { id: "addManager", label: "إضافة مشرف", roles: ["superadmin"] }
-      ] 
-    },
-
-   
-    { 
-      id: "profileGroup", 
-      label: "الصفحة الشخصية", 
-      icon: <User2Icon size={20} />, 
-      roles: ["superadmin", "manager", "admin"], 
-      sub: [
-        { id: "profile", label: "إدارة الملف الشخصي", roles: ["superadmin", "manager", "admin"] }
-      ] 
-    },
-    { 
-      id: "settingsGroup", 
-      label: "الإعدادات", 
-      icon: <Settings2 size={20} />, 
-      roles: ["superadmin", "manager"], 
-      sub: [
-        { id: "settingsInfo", label: "إعدادات النظام", roles: ["superadmin", "manager"] },
-        { id: "backupSettings", label: "النسخ الاحتياطي", roles: ["superadmin"] }
-      ] 
-    },
-  ];
-
-  const hasAccess = (roles) => roles && roles.includes(role);
-
-  const isExactPathActive = (id) => {
-    const path = getPath(id);
-    return location.pathname === path;
-  };
-
-  const isBranchActive = (item) => {
-    if (item.path && isExactPathActive(item.id)) return true;
-    if (item.sub) {
-      return item.sub.some((child) => isExactPathActive(child.id));
-    }
-    return false;
-  };
+    setOpenMenu(parent?.id ?? null);
+    setIsOpenMobile(false);
+  }, [pathname, activePath]);
 
   useEffect(() => {
-    for (const menu of menus) {
-      if (!hasAccess(menu.roles)) continue;
-      if (menu.sub && isBranchActive(menu)) {
-        setOpenMain(menu.id);
-        break;
-      }
-    }
-  }, [location.pathname]);
+    if (!isOpenMobile) return;
 
-  const toggleMain = (menuId) => {
-    setOpenMain((prev) => (prev === menuId ? null : menuId));
-  };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpenMobile(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpenMobile]);
 
   const handleLogout = async () => {
     try {
-      localStorage.removeItem('token'); 
-      if (typeof showAlert === 'function') {
-        showAlert({ icon: "success", title: "تم تسجيل الخروج بنجاح" });
-      }
-      setTimeout(() => {
-        window.location.href = '/login'; 
-      }, 500);
-      await api.post('/users/logout'); 
-      localStorage.clear();
-    } catch (err) {
-      console.error("Logout Error:", err);
-      localStorage.clear();
-      window.location.href = '/login';
+      await api.post("/auth2/logout");
+    } catch (error) {
+      console.error("Logout Error:", error);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      showAlert({ icon: "success", title: "تم تسجيل الخروج بنجاح" });
+
+      window.location.href = "/login";
     }
   };
 
   return (
-    <div className="no-print">
-      <button 
-        onClick={() => setIsOpenMobile(!isOpenMobile)}
-        className="xl:hidden fixed top-4 left-4 z-50 p-2 bg-dark text-white rounded-md border border-slate-700 shadow-xl"
-      >
-        {isOpenMobile ? <X size={24} /> : <Menu size={24} />}
-      </button>
-
-      {isOpenMobile && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 xl:hidden transition-opacity"
-          onClick={() => setIsOpenMobile(false)}
-        />
+    // الـ sticky على الغلاف نفسه حتى يظل الشريط ثابتاً أثناء التمرير
+    <div className="no-print xl:sticky xl:top-0 xl:self-start xl:h-screen xl:shrink-0 xl:z-40" dir="rtl">
+      {!isOpenMobile && (
+        <button
+          type="button"
+          onClick={() => setIsOpenMobile(true)}
+          aria-label="فتح القائمة"
+          className={`xl:hidden fixed top-3 left-3 z-40 w-11 h-11 flex items-center justify-center rounded-lg bg-[color:var(--primary)] text-white shadow-lg ${focusRing}`}
+        >
+          <Menu size={22} />
+        </button>
       )}
 
-      <div className={`
-        fixed xl:static inset-y-0 right-0 z-40
-        w-72 h-screen bg-dark text-slate-300 p-4 flex flex-col border-l border-slate-800
-        transition-transform duration-300 ease-in-out transform
-        ${isOpenMobile ? "translate-x-0" : "translate-x-full xl:translate-x-0"}
-      `} dir="rtl">
-        
-        <div className="flex items-center gap-3 px-2 mb-8 mt-2">   
-          <div className="w-8 h-8 text-white rounded-xl flex items-center justify-center bg-orange font-bold shrink-0">
-            <FactoryIcon size={18} />
+      {isOpenMobile && (
+        <div className="xl:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setIsOpenMobile(false)} />
+      )}
+
+      <aside
+        className={`fixed top-0 right-0 z-50 w-72 max-w-[85vw] h-[100dvh] flex flex-col bg-[color:var(--primary)] text-white transition-all duration-300
+          xl:static xl:h-full xl:max-w-none xl:visible xl:translate-x-0
+          ${isOpenMobile ? "visible translate-x-0 shadow-2xl" : "invisible translate-x-full"}`}
+      >
+        {/* Header */}
+        <div className="shrink-0 flex items-center gap-3 px-4 py-4 border-b border-white/10">
+          <div className="w-11 h-11 shrink-0 rounded-lg bg-white/10 flex items-center justify-center">
+            <CopticCross size={26} className="text-[#E0B97D]" />
           </div>
-          <h2 className="text-xl font-bold text-white tracking-wide truncate">
+
+          <h2 className="flex-1 min-w-0 text-base font-bold leading-6 line-clamp-2">
             {settings?.factoryName || "لوحة التحكم"}
           </h2>
+
+          <button
+            type="button"
+            onClick={() => setIsOpenMobile(false)}
+            aria-label="إغلاق القائمة"
+            className={`xl:hidden shrink-0 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10 ${focusRing}`}
+          >
+            <X size={20} />
+          </button>
         </div>
-        
-        <nav className="flex-1 overflow-y-auto custom-scrollbar pr-1">
-          {menus.map(menu => {
-            if (!hasAccess(menu.roles)) return null;
 
-            const isOpen = openMain === menu.id;
-            const parentActive = isBranchActive(menu);
+        {/* Navigation */}
+        <nav className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-3 py-3 space-y-4">
+          {sections.map((section) => (
+            <div key={section.title}>
+              <p className="px-3 mb-1.5 text-[11px] font-bold text-white/45">{section.title}</p>
 
-            return (
-              <div key={menu.id} className="mb-1">
-                {menu.sub ? (
-                  <>
-                    <div 
-                      onClick={() => toggleMain(menu.id)}
-                      className={`
-                        group flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-200
-                        ${isOpen ? 'bg-slate-800 text-white' : parentActive ? 'text-blue-400' : 'hover:bg-slate-800/50 hover:text-white'}
-                      `}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className={`${isOpen || parentActive ? 'text-blue-400' : 'text-slate-400 group-hover:text-blue-400'}`}>
-                          {menu.icon}
-                        </span>
-                        <span className={`text-[15px] ${parentActive ? 'font-bold' : 'font-medium'}`}>{menu.label}</span>
-                      </div>
-                      
-                      <ChevronDown 
-                        size={16} 
-                        className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} 
-                      />
-                    </div>
+              <ul className="space-y-1">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
 
-                    <div className={`
-                      overflow-hidden transition-all duration-300 ease-in-out
-                      ${isOpen ? "max-h-[1000px] opacity-100 mt-1" : "max-h-0 opacity-0"}
-                    `}>
-                      <div className="mr-4 border-r border-slate-700 space-y-1">
-                        {menu.sub.filter(sub => hasAccess(sub.roles)).map(sub => {
-                          const isSubActive = isExactPathActive(sub.id);
-                          return (
-                            <Link 
-                              key={sub.id} 
-                              to={getPath(sub.id)}
-                              onClick={() => setIsOpenMobile(false)}
-                              className="block"
-                            >
-                              <div 
-                                className={`
-                                  cursor-pointer py-2 px-4 text-sm rounded-l-xl transition-colors
-                                  ${isSubActive 
-                                    ? 'text-blue-400 font-bold bg-slate-800/80 border-r-2 border-blue-400' 
-                                    : 'text-slate-400 hover:text-blue-400 hover:bg-slate-800/30'}
-                                `}
-                              >
-                                {sub.label}
-                              </div>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <Link 
-                    to={getPath(menu.id)} 
-                    onClick={() => setIsOpenMobile(false)}
-                  >
-                    <div 
-                      className={`
-                        group flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-200
-                        ${isExactPathActive(menu.id) ? 'bg-slate-800 text-blue-400 font-bold' : 'hover:bg-slate-800/50 hover:text-white'}
-                      `}
-                    >
-                      <span className={`${isExactPathActive(menu.id) ? 'text-blue-400' : 'text-slate-400 group-hover:text-blue-400'}`}>
-                        {menu.icon}
-                      </span>
-                      <span className={`text-[15px] ${isExactPathActive(menu.id) ? 'font-bold' : 'font-medium'}`}>{menu.label}</span>
-                    </div>
-                  </Link>
-                )}
-              </div>
-            );
-          })}
+                  if (!item.sub) {
+                    const active = activePath === item.path;
+
+                    return (
+                      <li key={item.id}>
+                        <Link
+                          to={item.path}
+                          onClick={() => setIsOpenMobile(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={itemClass(active)}
+                        >
+                          <Icon size={19} className={active ? "text-[#E0B97D]" : ""} />
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  }
+
+                  const isOpen = openMenu === item.id;
+                  const active = item.sub.some((sub) => sub.path === activePath);
+
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenu(isOpen ? null : item.id)}
+                        aria-expanded={isOpen}
+                        className={itemClass(active)}
+                      >
+                        <Icon size={19} className={active ? "text-[#E0B97D]" : ""} />
+                        <span className="flex-1 text-right">{item.label}</span>
+                        <ChevronDown size={16} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                      </button>
+
+                      {isOpen && (
+                        <ul className="mt-1 mr-5 pr-2 border-r border-white/15 space-y-0.5">
+                          {item.sub.map((sub) => {
+                            const subActive = activePath === sub.path;
+                            const SubIcon = sub.icon;
+
+                            return (
+                              <li key={sub.path}>
+                                <Link
+                                  to={sub.path}
+                                  onClick={() => setIsOpenMobile(false)}
+                                  aria-current={subActive ? "page" : undefined}
+                                  className={`flex items-center gap-2 min-h-[38px] px-3 rounded-lg text-sm transition-colors ${focusRing} ${
+                                    subActive
+                                      ? "bg-[#E0B97D] text-slate-900 font-bold"
+                                      : "text-white/70 hover:bg-white/5 hover:text-white"
+                                  }`}
+                                >
+                                  {SubIcon && <SubIcon size={15} />}
+                                  {sub.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        <div className="mt-auto pt-4 shrink-0 bg-dark/5 p-2 rounded-3xl">
-          <button 
-            onClick={handleLogout}
-            className="flex w-full mb-3 items-center gap-3 text-rose-500 hover:bg-rose-500/10 px-4 py-2.5 rounded-2xl transition-all duration-300 font-bold group"
-          >
-            <div className="bg-rose-500/10 p-2 rounded-xl group-hover:bg-rose-500/20 transition-colors">
-              <LogOut size={18} />
-            </div>
-            <span className="text-sm">تسجيل الخروج</span>
-          </button>
-
-          <div className="flex items-center gap-3 bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50 shadow-sm">
-            <div className="w-9 h-9 rounded-xl bg-orange flex items-center justify-center text-sm font-black text-white shadow-md">
-              {role ? role[0].toUpperCase() : 'U'}
-            </div>
-            
-            <div className="flex flex-col overflow-hidden">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                مرحباً بك
-              </span>
-              <span className="text-sm font-bold text-white truncate capitalize">
-                {role === "superadmin" ? "مدير عام" : role === "admin" ? "مشرف" : "مدير"}
-              </span>
-            </div>
-
-            <div className="mr-auto w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+        {/* Footer */}
+        <div className="shrink-0 border-t border-white/10 p-3 flex items-center gap-3">
+          <div className="w-10 h-10 shrink-0 rounded-lg bg-white/10 flex items-center justify-center font-black">
+            {roleName ? roleName[0].toUpperCase() : "U"}
           </div>
-        </div>
 
-      </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] text-white/50">مرحباً بك</p>
+            <p className="text-sm font-bold truncate capitalize">{roleName || "مستخدم"}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className={`shrink-0 inline-flex items-center gap-2 h-10 px-3 rounded-lg text-sm font-bold text-rose-300 hover:bg-rose-500/15 ${focusRing}`}
+          >
+            <LogOut size={17} />
+            خروج
+          </button>
+        </div>
+      </aside>
     </div>
   );
 };

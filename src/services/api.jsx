@@ -3,7 +3,10 @@ import axios from "axios";
 
 const SERVERS = [
    "https://loan-management-lemon.vercel.app/v1",
-  //  "https://bebo-system-backend.vercel.app/v1",
+
+  //  "http://localhost:5000/v1"
+  //  https://loan-management-lemon.vercel.app/v1
+  //  "loan-management-lemon.vercel.appv1",
   // "https://bebosystembackend-production.up.railway.app/v1"
 
 
@@ -78,7 +81,7 @@ api.interceptors.response.use(
 
         try {
           refreshRes = await axios.post(
-            `${SERVERS[currentServer]}/users/refresh-token`,
+            `${SERVERS[currentServer]}/auth/refresh-token`,
             {},
             {
               withCredentials: true,
@@ -96,7 +99,7 @@ api.interceptors.response.use(
             api.defaults.baseURL = SERVERS[currentServer];
 
             refreshRes = await axios.post(
-              `${SERVERS[currentServer]}/users/refresh-token`,
+              `${SERVERS[currentServer]}/auth/refresh-token`,
               {},
               {
                 withCredentials: true,

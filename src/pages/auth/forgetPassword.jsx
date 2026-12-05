@@ -18,7 +18,7 @@ export default function ForgetPassword() {
     try {
       setLoading(true);
 
-      await api.put("/users/forgot-password", {
+      await api.put("/auth2/forgot-password", {
         email: email,
       });
 
@@ -27,7 +27,7 @@ export default function ForgetPassword() {
         title: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني",
         icon: "success"
       });
-  
+
       setTimeout(() => {
         navigate("/reset-password");
       }, 400);
@@ -37,93 +37,90 @@ export default function ForgetPassword() {
         title: err.response?.data?.message || "حدث خطأ، حاول مرة أخرى",
         icon: "error"
       });
-      
-    } {
+
+    } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div  className="min-h-screen flex items-center justify-center bg-ligth/40 p-4 ">
+    <div className="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden">
 
-      <div className="bg-white rounded-2xl border border-brwonLight shadow-xl flex flex-col md:flex-row w-full max-w-4xl overflow-hidden min-h-[550px]">
+      {/* الصورة كخلفية للصفحة */}
+      <img
+        src={logo}
+        alt="شعار المكتب"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
 
-        {/* القسم الأيمن - الصورة والخلفية المتناسقة */}
-        <div className="md:w-1/2 bg-ligth/30 flex items-center justify-center p-8 border-l border-brwonLight hidden md:flex">
-          <img
-            src={logo}
-            alt="شعار الالمعرض"
-            className="w-4/5 h-auto max-h-[400px] object-contain drop-shadow-md"
-          />
-        </div>
+      {/* طبقة غامقة لتحسين وضوح الكارت */}
+      <div className="absolute inset-0 bg-black/40" />
 
-        {/* القسم الأيسر - الفورم */}
-        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+      {/* الكارت في منتصف الصفحة */}
+      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-sm rounded-lg border border-brwonLight shadow-2xl p-8 md:p-10 flex flex-col justify-center">
 
-          {/* زر الرجوع */}
-          <Link 
-            to="/login" 
-            className="flex items-center gap-2 text-brown hover:text-dark mb-6 text-xs font-black transition-colors"
-          >
-            <HiOutlineArrowRight className="w-4 h-4" />
-            العودة لتسجيل الدخول
-          </Link>
+        {/* زر الرجوع */}
+        <Link
+          to="/login"
+          className="flex items-center gap-2 text-brown hover:text-dark mb-6 text-xs font-black transition-colors"
+        >
+          <HiOutlineArrowRight className="w-4 h-4" />
+          العودة لتسجيل الدخول
+        </Link>
 
-          {/* العنوان والأيقونة التجميلية */}
-          <div className="text-center mb-6">
-            <div className="w-14 h-14 bg-ligth rounded-full flex items-center justify-center mx-auto mb-3 border border-brown/10">
-              <HiOutlineMail className="w-6 h-6 text-brown" />
-            </div>
-            <h1 className="text-2xl font-black text-dark">
-              نسيت كلمة المرور؟
-            </h1>
-            <p className="text-brown text-sm font-semibold mt-2">
-              أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور
-            </p>
+        {/* العنوان والأيقونة التجميلية */}
+        <div className="text-center mb-6">
+          <div className="w-14 h-14 bg-ligth rounded-md flex items-center justify-center mx-auto mb-3 border border-brown/10">
+            <HiOutlineMail className="w-6 h-6 text-brown" />
           </div>
-
-          {/* حقل الإدخال والزر */}
-          {!sent && (
-            <form onSubmit={forgetPassword} className="space-y-4">
-
-              <div className="space-y-2">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="أدخل بريدك الإلكتروني المعتمد"
-                  required
-                  className="w-full px-4 py-3 bg-ligth/20 border border-brown/20 rounded-xl focus:border-brown focus:ring-1 focus:ring-brown outline-none font-bold text-sm text-dark text-right transition-all"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 bg-brown text-white rounded-xl font-black shadow hover:bg-brown/90 transition-all flex items-center justify-center gap-2 disabled:opacity-70 text-sm"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="animate-spin" size={18} />
-                    جاري إرسال الرابط...
-                  </>
-                ) : (
-                  "إرسال رابط إعادة التعيين"
-                )}
-              </button>
-
-            </form>
-          )}
-
-          {/* الفوتر الأسفل */}
-          <p className="text-center text-xs text-brown font-bold mt-6">
-            تذكرت كلمة المرور؟{" "}
-            <Link to="/login" className="text-dark font-black hover:underline">
-              تسجيل الدخول من هنا
-            </Link>
+          <h1 className="text-2xl font-black text-dark">
+            نسيت كلمة المرور؟
+          </h1>
+          <p className="text-brown text-sm font-semibold mt-2">
+            أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور
           </p>
-
         </div>
+
+        {/* حقل الإدخال والزر */}
+        {!sent && (
+          <form onSubmit={forgetPassword} className="space-y-4">
+
+            <div className="space-y-2">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="أدخل بريدك الإلكتروني المعتمد"
+                required
+                className="w-full px-4 py-3 bg-ligth/20 border border-brown/20 rounded-lg focus:border-brown focus:ring-1 focus:ring-brown outline-none font-bold text-sm text-dark text-right transition-all"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 bg-brown text-white rounded-lg font-black shadow hover:bg-brown/90 transition-all flex items-center justify-center gap-2 disabled:opacity-70 text-sm"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="animate-spin" size={18} />
+                  جاري إرسال الرابط...
+                </>
+              ) : (
+                "إرسال رابط إعادة التعيين"
+              )}
+            </button>
+
+          </form>
+        )}
+
+        {/* الفوتر الأسفل */}
+        <p className="text-center text-xs text-brown font-bold mt-6">
+          تذكرت كلمة المرور؟{" "}
+          <Link to="/login" className="text-dark font-black hover:underline">
+            تسجيل الدخول من هنا
+          </Link>
+        </p>
 
       </div>
     </div>

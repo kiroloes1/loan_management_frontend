@@ -1,13 +1,13 @@
 import Swal from 'sweetalert2'
 
-export function showAlert({ title, icon }) {
+export function showAlert({ title, icon, timer=3000 }) {
   Swal.fire({
     toast: true,
     position: 'top-end',
     icon: icon,
     title: title,
     showConfirmButton: false,
-    timer: 3000,
+    timer: timer,
     timerProgressBar: true
   })
 }

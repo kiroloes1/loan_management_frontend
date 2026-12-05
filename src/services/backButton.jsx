@@ -7,7 +7,7 @@ const BackButton = () => {
   return (
     <button
       onClick={() => navigate(-1)}
-      className="flex items-center justify-center w-10 h-10 rounded-xl
+      className="flex items-center justify-center w-10 h-10 rounded-lg
                  bg-slate-100 hover:bg-slate-200 transition-all
                  fixed right-5 top-5
                  z-50
