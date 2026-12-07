@@ -13,7 +13,10 @@ import {
   Upload,
   Image as ImageIcon,
   Plus,
-  Trash2
+  Trash2,
+  Database,
+  AlertTriangle,
+  CheckCircle2
 } from "lucide-react";
 import { showAlert } from "../../services/alert";
 import { showAlertConfirm } from "../../services/alertConfirm";
@@ -26,6 +29,10 @@ const SettingsPage = () => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
+    // System Data Reset
+    const [resetLoading, setResetLoading] = useState(false);
+    const [resetResult, setResetResult] = useState(null);
+
 
   // حالة الصورة المرفوعة
   const [iconFile, setIconFile] = useState(null);
@@ -87,6 +94,54 @@ const SettingsPage = () => {
 
   const { setSettings2 } = useSystemSettings();
     
+
+  const handleResetSystemData = async () => {
+  const result = await showAlertConfirm({
+    title: "تحذير: حذف جميع بيانات النظام!",
+    text: "سيتم حذف جميع العملاء والقروض والمدفوعات والخدمات وحركات الخزنة والخزنة. لا يمكن التراجع عن هذه العملية.",
+    icon: "warning",
+    confirmButtonText: "نعم، حذف جميع البيانات",
+    cancelButtonText: "إلغاء",
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    setResetLoading(true);
+    setResetResult(null);
+
+    const response = await api.delete("/settings/reset-data");
+
+    if (response.data?.success) {
+      const deleted = response.data.deleted || {};
+
+      setResetResult({
+        success: true,
+        deleted,
+        totalDeleted: Object.values(deleted).reduce(
+          (total, count) => total + Number(count || 0),
+          0
+        ),
+        date: new Date(),
+      });
+
+      showAlert({
+        title: "تم حذف البيانات بنجاح",
+        icon: "success",
+      });
+    }
+  } catch (error) {
+    showAlert({
+      title:
+        error.response?.data?.message ||
+        "حدث خطأ أثناء حذف بيانات النظام",
+      icon: "error",
+    });
+  } finally {
+    setResetLoading(false);
+  }
+};
+
   // التعامل مع تغيير الحقول النصية
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -353,6 +408,21 @@ const SettingsPage = () => {
             <Paintbrush className="w-4 h-4" />
             المظهر والخطوط
           </button>
+
+          <button
+  onClick={() => {
+    setActiveTab("dataReset");
+    setShowPreview(false);
+  }}
+  className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+    activeTab === "dataReset"
+      ? "bg-red-700 text-white shadow-sm"
+      : "bg-ligth text-red-700 hover:bg-red-50"
+  }`}
+>
+  <Database className="w-4 h-4" />
+  إدارة بيانات النظام
+</button>
 
 
         </div>
@@ -738,6 +808,147 @@ const SettingsPage = () => {
               </div>
             </form>
           )}
+
+
+          {/* إدارة بيانات النظام */}
+{activeTab === "dataReset" && (
+  <div className="space-y-6">
+
+    <div className="border-b border-brwonLight pb-4">
+      <h2 className="text-lg font-bold text-dark flex items-center gap-2">
+        <Database className="w-5 h-5" />
+        إدارة بيانات النظام
+      </h2>
+
+      <p className="text-sm text-gray-500 mt-2">
+        حذف البيانات التشغيلية للنظام مع الاحتفاظ بإعدادات النظام
+        والمستخدمين والصلاحيات.
+      </p>
+    </div>
+
+    {/* Warning */}
+    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="w-6 h-6 text-red-600 shrink-0" />
+
+        <div>
+          <h3 className="font-bold text-red-800">
+            تحذير: عملية حذف نهائي
+          </h3>
+
+          <p className="text-sm text-red-700 mt-1 leading-7">
+            حذف البيانات سيؤدي إلى إزالة جميع سجلات العملاء والقروض
+            والمدفوعات والخدمات وبيانات الخزنة وحركاتها.
+            تأكد من أخذ نسخة احتياطية قبل المتابعة.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {/* Models List */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+      {[
+        { key: "Payment", label: "المدفوعات" },
+        { key: "TreasuryTransaction", label: "حركات الخزنة" },
+        { key: "Loan", label: "القروض" },
+        { key: "Customer", label: "العملاء الضامنين" },
+        { key: "Service", label: "الخدمات" },
+        { key: "Treasury", label: "الخزنة" },
+      ].map((item) => (
+        <div
+          key={item.key}
+          className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white"
+        >
+          <Trash2 className="w-4 h-4 text-red-500" />
+
+          <span className="text-sm font-semibold text-dark">
+            {item.label}
+          </span>
+        </div>
+      ))}
+
+    </div>
+
+    {/* Delete Button */}
+    <div className="border-t border-brwonLight pt-5">
+      <button
+        type="button"
+        onClick={handleResetSystemData}
+        disabled={resetLoading}
+        className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-all disabled:opacity-50"
+      >
+        {resetLoading ? (
+          <RefreshCw className="w-5 h-5 animate-spin" />
+        ) : (
+          <Trash2 className="w-5 h-5" />
+        )}
+
+        {resetLoading
+          ? "جاري حذف البيانات..."
+          : "حذف جميع بيانات النظام"}
+      </button>
+    </div>
+
+    {/* Delete Results */}
+    {resetResult && (
+      <div className="border border-green-200 rounded-xl bg-green-50 p-5 space-y-4">
+
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="w-6 h-6 text-green-600" />
+
+          <h3 className="font-bold text-green-800">
+            نتائج عملية الحذف
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+          {[
+            { key: "Customer", label: "العملاء الضامنين" },
+            { key: "Loan", label: "القروض" },
+            { key: "Payment", label: "المدفوعات" },
+            { key: "Service", label: "الخدمات" },
+            { key: "Treasury", label: "الخزنة" },
+            { key: "TreasuryTransaction", label: "حركات الخزنة" },
+          ].map((item) => (
+            <div
+              key={item.key}
+              className="bg-white border border-green-100 rounded-lg p-4 flex items-center justify-between"
+            >
+              <span className="text-sm font-semibold text-dark">
+                {item.label}
+              </span>
+
+              <span className="font-bold text-green-700">
+                {Number(
+                  resetResult.deleted[item.key] || 0
+                ).toLocaleString("en-EG")}
+              </span>
+            </div>
+          ))}
+
+        </div>
+
+        <div className="bg-white rounded-lg p-4 flex justify-between items-center border border-green-100">
+          <span className="font-bold text-dark">
+            إجمالي السجلات المحذوفة
+          </span>
+
+          <span className="text-xl font-black text-green-700">
+            {resetResult.totalDeleted.toLocaleString("en-EG")}
+          </span>
+        </div>
+
+        <p className="text-xs text-gray-500">
+          تاريخ التنفيذ: {resetResult.date.toLocaleString("en-GB")}
+        </p>
+
+      </div>
+    )}
+
+  </div>
+)}
 
         </div>
       </div>
