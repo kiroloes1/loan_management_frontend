@@ -13,7 +13,7 @@ const money = (value) =>
 
 const date = (value) =>
   value
-    ? new Date(value).toLocaleDateString("en-EG", {
+    ? new Date(value).toLocaleDateString("en-GB", {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -21,7 +21,7 @@ const date = (value) =>
     : "—";
 
 const dateTime = () =>
-  new Date().toLocaleString("en-EG", {
+  new Date().toLocaleString("en-GB", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

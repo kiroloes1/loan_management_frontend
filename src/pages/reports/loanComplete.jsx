@@ -351,7 +351,7 @@ const appliedServiceName = useRef("كل الخدمات");
 
         if (isNaN(date.getTime())) return "-";
 
-        return new Intl.DateTimeFormat("en-EG", {
+        return new Intl.DateTimeFormat("en-GB", {
             year: "numeric",
             month: "2-digit",
             day: "2-digit",

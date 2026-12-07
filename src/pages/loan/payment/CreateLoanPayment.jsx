@@ -37,7 +37,7 @@ const formatMoney = (value) =>
 const formatDate = (date) => {
   if (!date) return "-";
 
-  return new Date(date).toLocaleDateString("en-EG", {
+  return new Date(date).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -96,7 +96,7 @@ const toNum = (value) =>
     : Number(value);
 
 const formatDateTime = (date = new Date()) =>
-  date.toLocaleString("en-EG", {
+  date.toLocaleString("en-GB", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
