@@ -1299,106 +1299,114 @@ const handleDeletePayment = async (payment) => {
             "
           />
 
-          {searchLoading && (
-            <Loader2
-              size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 animate-spin text-gray-400"
-            />
-          )}
+
+{/* Search Loading */}
+{searchLoading && (
+  <div className="mt-5 flex items-center justify-center gap-3 rounded-lg border border-[color:var(--secondary)] bg-gray-50 px-4 py-6">
+    <Loader2
+      size={22}
+      className="animate-spin text-[var(--primary)]"
+    />
+
+    <div className="text-right">
+      <p className="text-sm font-semibold text-[var(--primary)]">
+        جاري البحث عن القروض...
+      </p>
+
+      <p className="mt-1 text-xs text-gray-500">
+        برجاء الانتظار حتى ظهور نتائج البحث
+      </p>
+    </div>
+  </div>
+)}
+
+{/* Search Results */}
+{!searchLoading && searchResults.length > 0 && (
+  <div className="mt-5 overflow-hidden rounded-lg border border-[color:var(--secondary)]">
+
+    <div className="border-b border-[color:var(--secondary)] bg-gray-50 px-4 py-3">
+      <p className="text-sm font-semibold text-[color:var(--primary)]">
+        نتائج البحث ({searchResults.length})
+      </p>
+    </div>
+
+    <div className="divide-y divide-gray-100">
+      {searchResults.map((loanItem) => {
+        const loanData = loanItem.loan || loanItem;
+
+        const customer =
+          loanData.customer?.Name ||
+          loanData.customer?.name ||
+          "غير معروف";
+
+        return (
+          <button
+            key={loanItem._id}
+            type="button"
+            onClick={() => selectLoan(loanItem)}
+            className="w-full p-4 text-right transition-colors hover:bg-gray-50"
+          >
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+
+              <div>
+                <p className="font-bold text-[color:var(--primary)]">
+                  {customer}
+                </p>
+
+                <p className="mt-1 text-sm text-gray-500">
+                  رقم القرض: {loanData.loanNumber || "-"}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm md:flex md:gap-6">
+                <div>
+                  <p className="mb-1 text-xs text-gray-500">
+                    إجمالي القرض
+                  </p>
+                  <p className="font-semibold text-[color:var(--primary)]">
+                    {formatMoney(loanData.totalAmount)} ج.م
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-1 text-xs text-gray-500">
+                    المبلغ المتبقي
+                  </p>
+                  <p className="font-semibold text-red-600">
+                    {formatMoney(loanData.remainingAmount)} ج.م
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+)}
+
+{/* No Results */}
+{search.trim() !== "" &&
+  !searchLoading &&
+  searchResults.length === 0 && (
+    <div className="mt-5 rounded-lg border border-dashed border-[color:var(--secondary)] bg-gray-50 px-4 py-8 text-center">
+      <Search size={28} className="mx-auto mb-2 text-gray-400" />
+
+      <p className="text-sm font-semibold text-gray-600">
+        لا توجد نتائج
+      </p>
+
+      <p className="mt-1 text-xs text-gray-400">
+        تأكد من رقم القرض أو اسم العميل وحاول مرة أخرى.
+      </p>
+    </div>
+  )}
+
         </div>
       </div>
 
-      {/* Search Results */}
-      {searchResults.length > 0 && (
-        <div className="mt-5 overflow-hidden rounded-lg border border-[color:var(--secondary)]">
 
-          <div className="border-b border-[color:var(--secondary)] bg-gray-50 px-4 py-3">
-            <p className="text-sm font-semibold text-[color:var(--primary)]">
-              نتائج البحث ({searchResults.length})
-            </p>
-          </div>
-
-          <div className="divide-y divide-gray-100">
-            {searchResults.map((loanItem) => {
-              const loanData = loanItem.loan || loanItem;
-
-              const customer =
-                loanData.customer?.Name ||
-                loanData.customer?.name ||
-                "غير معروف";
-
-              return (
-                <button
-                  key={loanItem._id}
-                  type="button"
-                  onClick={() => selectLoan(loanItem)}
-                  className="
-                    w-full p-4 text-right
-                    transition-colors
-                    hover:bg-gray-50
-                    focus:outline-none
-                    focus:bg-gray-50
-                  "
-                >
-                  <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-
-                    {/* Customer & Loan Number */}
-                    <div>
-                      <p className="font-bold text-[color:var(--primary)]">
-                        {customer}
-                      </p>
-
-                      <p className="mt-1 text-sm text-gray-500">
-                        رقم القرض: {loanData.loanNumber || "-"}
-                      </p>
-                    </div>
-
-                    {/* Financial Information */}
-                    <div className="grid grid-cols-2 gap-4 text-sm md:flex md:gap-6">
-
-                      <div>
-                        <p className="mb-1 text-xs text-gray-500">
-                          إجمالي القرض
-                        </p>
-
-                        <p className="font-semibold text-[color:var(--primary)]">
-                          {formatMoney(loanData.totalAmount)} ج.م
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="mb-1 text-xs text-gray-500">
-                          المبلغ المتبقي
-                        </p>
-
-                        <p className="font-semibold text-red-600">
-                          {formatMoney(loanData.remainingAmount)} ج.م
-                        </p>
-                      </div>
-
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* No Results */}
-      {search.trim() !== "" &&
-        !searchLoading &&
-        searchResults.length === 0 && (
-          <div className="mt-5 rounded-lg border border-dashed border-[color:var(--secondary)] bg-gray-50 px-4 py-8 text-center">
-            <p className="text-sm font-semibold text-gray-600">
-              لا توجد نتائج
-            </p>
-
-            <p className="mt-1 text-xs text-gray-400">
-              تأكد من رقم القرض أو اسم العميل وحاول مرة أخرى.
-            </p>
-          </div>
-        )}
 
     </div>
   </div>
@@ -1927,6 +1935,258 @@ const handleDeletePayment = async (payment) => {
               </div>
             </div>
 
+
+            {/* ========================= */}
+            {/* Payment Form */}
+            {/* ========================= */}
+
+            <form
+              onSubmit={handleSubmit}
+              className="p-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:p-6"
+            >
+              <div className="mb-5 flex items-center gap-2">
+                <Wallet className="text-[var(--primary)]" size={22} />
+
+                <h2 className="text-lg font-bold">
+                  تسجيل دفعة جديدة
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {/* Amount */}
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    مبلغ السداد (جنيه)
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    max={remainingAmount}
+                    value={amount}
+                    onChange={(e) => {
+                      setAmount(e.target.value);
+                      setError("");
+                    }}
+                    placeholder="أدخل مبلغ السداد"
+                    required
+                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/10"
+                  />
+
+                  <p className="mt-2 text-xs text-gray-400">
+                    المتبقي من القرض:{" "}
+                    {formatMoney(remainingAmount)} جنيه
+                  </p>
+                </div>
+
+                {/* Date */}
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    تاريخ السداد
+                  </label>
+
+                  <input
+                    type="date"
+                    value={paymentDate}
+                    onChange={(e) =>
+                      setPaymentDate(e.target.value)
+                    }
+                    required
+                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/10"
+                  />
+                </div>
+
+                {/* Payment Method */}
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    طريقة السداد
+                  </label>
+
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) =>
+                      setPaymentMethod(e.target.value)
+                    }
+                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)]"
+                  >
+                    {paymentMethods.map((method) => (
+                      <option
+                        key={method.value}
+                        value={method.value}
+                      >
+                        {method.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Note */}
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    ملاحظات
+                  </label>
+
+                  <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="ملاحظات على عملية السداد (اختياري)"
+                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)]"
+                  />
+                </div>
+              </div>
+
+              {/* Submit */}
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="submit"
+                  
+                  disabled={
+                    submitting ||
+                    !amount ||
+                    Number(amount) <= 0 ||
+                    remainingAmount <= 0
+                  }
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+
+                      جاري تسجيل السداد...
+                    </>
+                  ) : (
+                    <>
+                      <Wallet size={20} />
+
+                      تسجيل السداد
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* ========================= */}
+            {/* Payment Result */}
+            {/* ========================= */}
+
+            {paymentResult && (
+              <div className="overflow-hidden rounded-lg border border-emerald-500/20 bg-white shadow-sm">
+                <div className="flex items-center gap-3 border-b border-emerald-500/10 bg-emerald-500/5 p-4 md:p-6">
+                  <CheckCircle2
+                    className="text-emerald-600"
+                    size={24}
+                  />
+
+                  <div>
+                    <h2 className="font-bold text-emerald-600">
+                      تم تسجيل الدفعة بنجاح
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-500">
+                      تفاصيل توزيع مبلغ السداد على الأقساط
+                    </p>
+                  </div>
+                </div>
+
+                {/* Payment Information */}
+
+                {paymentResult.payment && (
+                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:p-6">
+                    <div className="rounded-lg bg-gray-50 p-4">
+                      <p className="text-sm text-gray-500">
+                        مبلغ الدفعة
+                      </p>
+
+                      <p className="mt-2 text-xl font-bold text-emerald-600">
+                        {formatMoney(
+                          paymentResult.payment.amount
+                        )}{" "}
+                        جنيه
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-gray-50 p-4">
+                      <p className="text-sm text-gray-500">
+                        تاريخ الدفعة
+                      </p>
+
+                      <p className="mt-2 text-lg font-bold">
+                        {formatDate(
+                          paymentResult.payment.paymentDate ||
+                            paymentDate
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Allocations */}
+
+                {paymentResult.allocations?.length > 0 && (
+                  <div className="p-4 md:p-6">
+                    <h3 className="mb-4 font-bold">
+                      توزيع الدفعة على الأقساط
+                    </h3>
+
+                    <div className="overflow-x-auto rounded-lg border border-gray-200">
+                      <table className="w-full min-w-[400px] text-sm">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-4 py-3 text-center">
+                              رقم القسط
+                            </th>
+
+                            <th className="px-4 py-3 text-center">
+                              تاريخ الاستحقاق
+                            </th>
+
+                            <th className="px-4 py-3 text-center">
+                              المبلغ المخصص
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {paymentResult.allocations.map(
+                            (allocation, index) => (
+                              <tr
+                                key={index}
+                                className="border-t border-gray-100"
+                              >
+                                <td className="px-4 py-3 text-center font-semibold">
+                                  {allocation.installmentNumber}
+                                </td>
+
+                                <td className="px-4 py-3 text-center">
+                                  {formatDate(
+                                    allocation.dueDate
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3 text-center font-bold text-emerald-600">
+                                  {formatMoney(
+                                    allocation.allocatedAmount
+                                  )}{" "}
+                                  جنيه
+                                </td>
+                              </tr>
+                            )
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* ========================= */}
             {/* Installments Table */}
             {/* ========================= */}
@@ -2299,256 +2559,6 @@ const handleDeletePayment = async (payment) => {
 
 
 
-            {/* ========================= */}
-            {/* Payment Form */}
-            {/* ========================= */}
-
-            <form
-              onSubmit={handleSubmit}
-              className="p-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:p-6"
-            >
-              <div className="mb-5 flex items-center gap-2">
-                <Wallet className="text-[var(--primary)]" size={22} />
-
-                <h2 className="text-lg font-bold">
-                  تسجيل دفعة جديدة
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Amount */}
-
-                <div>
-                  <label className="mb-2 block text-sm font-semibold">
-                    مبلغ السداد (جنيه)
-                  </label>
-
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    max={remainingAmount}
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
-                      setError("");
-                    }}
-                    placeholder="أدخل مبلغ السداد"
-                    required
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/10"
-                  />
-
-                  <p className="mt-2 text-xs text-gray-400">
-                    المتبقي من القرض:{" "}
-                    {formatMoney(remainingAmount)} جنيه
-                  </p>
-                </div>
-
-                {/* Date */}
-
-                <div>
-                  <label className="mb-2 block text-sm font-semibold">
-                    تاريخ السداد
-                  </label>
-
-                  <input
-                    type="date"
-                    value={paymentDate}
-                    onChange={(e) =>
-                      setPaymentDate(e.target.value)
-                    }
-                    required
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/10"
-                  />
-                </div>
-
-                {/* Payment Method */}
-
-                <div>
-                  <label className="mb-2 block text-sm font-semibold">
-                    طريقة السداد
-                  </label>
-
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) =>
-                      setPaymentMethod(e.target.value)
-                    }
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)]"
-                  >
-                    {paymentMethods.map((method) => (
-                      <option
-                        key={method.value}
-                        value={method.value}
-                      >
-                        {method.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Note */}
-
-                <div>
-                  <label className="mb-2 block text-sm font-semibold">
-                    ملاحظات
-                  </label>
-
-                  <input
-                    type="text"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="ملاحظات على عملية السداد (اختياري)"
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-[var(--primary)]"
-                  />
-                </div>
-              </div>
-
-              {/* Submit */}
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="submit"
-                  
-                  disabled={
-                    submitting ||
-                    !amount ||
-                    Number(amount) <= 0 ||
-                    remainingAmount <= 0
-                  }
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" />
-
-                      جاري تسجيل السداد...
-                    </>
-                  ) : (
-                    <>
-                      <Wallet size={20} />
-
-                      تسجيل السداد
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-
-            {/* ========================= */}
-            {/* Payment Result */}
-            {/* ========================= */}
-
-            {paymentResult && (
-              <div className="overflow-hidden rounded-lg border border-emerald-500/20 bg-white shadow-sm">
-                <div className="flex items-center gap-3 border-b border-emerald-500/10 bg-emerald-500/5 p-4 md:p-6">
-                  <CheckCircle2
-                    className="text-emerald-600"
-                    size={24}
-                  />
-
-                  <div>
-                    <h2 className="font-bold text-emerald-600">
-                      تم تسجيل الدفعة بنجاح
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-500">
-                      تفاصيل توزيع مبلغ السداد على الأقساط
-                    </p>
-                  </div>
-                </div>
-
-                {/* Payment Information */}
-
-                {paymentResult.payment && (
-                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:p-6">
-                    <div className="rounded-lg bg-gray-50 p-4">
-                      <p className="text-sm text-gray-500">
-                        مبلغ الدفعة
-                      </p>
-
-                      <p className="mt-2 text-xl font-bold text-emerald-600">
-                        {formatMoney(
-                          paymentResult.payment.amount
-                        )}{" "}
-                        جنيه
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-gray-50 p-4">
-                      <p className="text-sm text-gray-500">
-                        تاريخ الدفعة
-                      </p>
-
-                      <p className="mt-2 text-lg font-bold">
-                        {formatDate(
-                          paymentResult.payment.paymentDate ||
-                            paymentDate
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Allocations */}
-
-                {paymentResult.allocations?.length > 0 && (
-                  <div className="p-4 md:p-6">
-                    <h3 className="mb-4 font-bold">
-                      توزيع الدفعة على الأقساط
-                    </h3>
-
-                    <div className="overflow-x-auto rounded-lg border border-gray-200">
-                      <table className="w-full min-w-[400px] text-sm">
-                        <thead className="bg-gray-50">
-                          <tr>
-                            <th className="px-4 py-3 text-center">
-                              رقم القسط
-                            </th>
-
-                            <th className="px-4 py-3 text-center">
-                              تاريخ الاستحقاق
-                            </th>
-
-                            <th className="px-4 py-3 text-center">
-                              المبلغ المخصص
-                            </th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-                          {paymentResult.allocations.map(
-                            (allocation, index) => (
-                              <tr
-                                key={index}
-                                className="border-t border-gray-100"
-                              >
-                                <td className="px-4 py-3 text-center font-semibold">
-                                  {allocation.installmentNumber}
-                                </td>
-
-                                <td className="px-4 py-3 text-center">
-                                  {formatDate(
-                                    allocation.dueDate
-                                  )}
-                                </td>
-
-                                <td className="px-4 py-3 text-center font-bold text-emerald-600">
-                                  {formatMoney(
-                                    allocation.allocatedAmount
-                                  )}{" "}
-                                  جنيه
-                                </td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
 
 {/* ====================================== */}
