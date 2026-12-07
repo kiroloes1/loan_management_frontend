@@ -189,6 +189,15 @@ const permissionGroups = [
       { key: "audit:read", label: "عرض سجل العمليات" },
     ],
   },
+
+
+    {
+    title: "اعدادات النظام",
+    permissions: [
+      { key:"system:reset", label:"مسح جميع بيانات السيستم"},
+    ],
+  },
+   
 ];
 
 
