@@ -6,7 +6,7 @@ export function showAlert({ title, icon,text, timer=3000 }) {
     position: 'top-end',
     icon: icon,
     title: title,
-    text:text || title,
+    text:text || "",
     showConfirmButton: false,
     timer: timer,
     timerProgressBar: true
