@@ -446,7 +446,7 @@ const handleSubmit = async (e) => {
   if (validationError) {
     showAlert({
       icon: "error",
-      title: "خطأ في البيانات",
+      title:validationError,
       text: validationError,
     });
 
